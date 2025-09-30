@@ -1,0 +1,257 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Employee {
+public:
+    string emp_id;
+    string name;
+    string dob;
+    string phone;
+    string address;
+    Employee* next;
+
+    Employee(string id, string n, string d, string p, string a) {
+        emp_id = id;
+        name = n;
+        dob = d;
+        phone = p;
+        address = a;
+        next = nullptr;
+    }
+
+    void print() {
+        cout << "ID: " << emp_id
+             << ", Name: " << name
+             << ", DOB: " << dob
+             << ", Phone: " << phone
+             << ", Address: " << address << endl;
+    }
+};
+
+class EmpLinkedList {
+private:
+    Employee* head;
+
+public:
+    EmpLinkedList() {
+        head = nullptr;
+    }
+
+    bool IsEmpty() {
+        return head == nullptr;
+    }
+
+    void Front() {
+        if (head)
+            head->print();
+        else
+            cout << "List is empty.\n";
+    }
+
+    void Back() {
+        if (!head) {
+            cout << "List is empty.\n";
+            return;
+        }
+        Employee* temp = head;
+        while (temp->next)
+            temp = temp->next;
+        temp->print();
+    }
+
+    void Print_List() {
+        if (!head) {
+            cout << "List is empty.\n";
+            return;
+        }
+        Employee* temp = head;
+        while (temp) {
+            temp->print();
+            temp = temp->next;
+        }
+    }
+
+    void AddFront(Employee* emp) {
+        emp->next = head;
+        head = emp;
+    }
+
+    void AddBack(Employee* emp) {
+        if (!head) {
+            head = emp;
+            return;
+        }
+        Employee* temp = head;
+        while (temp->next)
+            temp = temp->next;
+        temp->next = emp;
+    }
+
+    void DeleteFront() {
+        if (!head) {
+            cout << "List is empty.\n";
+            return;
+        }
+        Employee* temp = head;
+        head = head->next;
+        delete temp;
+    }
+
+    void DeleteBack() {
+        if (!head) {
+            cout << "List is empty.\n";
+            return;
+        }
+        if (!head->next) {
+            delete head;
+            head = nullptr;
+            return;
+        }
+        Employee* temp = head;
+        while (temp->next->next)
+            temp = temp->next;
+        delete temp->next;
+        temp->next = nullptr;
+    }
+
+    Employee* Find(string id) {
+        Employee* temp = head;
+        while (temp) {
+            if (temp->emp_id == id) {
+                temp->print();
+                return temp;
+            }
+            temp = temp->next;
+        }
+        cout << "Employee not found.\n";
+        return nullptr;
+    }
+
+    void Modify(string id, string name, string dob, string phone, string address) {
+        Employee* emp = Find(id);
+        if (emp) {
+            if (!name.empty()) emp->name = name;
+            if (!dob.empty()) emp->dob = dob;
+            if (!phone.empty()) emp->phone = phone;
+            if (!address.empty()) emp->address = address;
+            cout << "Employee modified successfully.\n";
+        }
+    }
+
+    void Add(Employee* emp) {
+        if (!head || emp->emp_id < head->emp_id) {
+            AddFront(emp);
+            return;
+        }
+        Employee* temp = head;
+        while (temp->next && temp->next->emp_id < emp->emp_id)
+            temp = temp->next;
+        emp->next = temp->next;
+        temp->next = emp;
+    }
+
+    void Delete(string id) {
+        if (!head) {
+            cout << "List is empty.\n";
+            return;
+        }
+        if (head->emp_id == id) {
+            Employee* temp = head;
+            head = head->next;
+            delete temp;
+            cout << "Employee deleted.\n";
+            return;
+        }
+        Employee* temp = head;
+        while (temp->next && temp->next->emp_id != id)
+            temp = temp->next;
+        if (temp->next) {
+            Employee* delNode = temp->next;
+            temp->next = delNode->next;
+            delete delNode;
+            cout << "Employee deleted.\n";
+        } else {
+            cout << "Employee not found.\n";
+        }
+    }
+
+    int Count() {
+        int cnt = 0;
+        Employee* temp = head;
+        while (temp) {
+            cnt++;
+            temp = temp->next;
+        }
+        cout << "Total Employees: " << cnt << endl;
+        return cnt;
+    }
+};
+
+// Helper function to create an Employee
+Employee* createEmployee() {
+    string id, name, dob, phone, address;
+    cout << "Enter Employee ID: "; cin >> id;
+    cin.ignore();
+    cout << "Enter Name: "; getline(cin, name);
+    cout << "Enter Date of Birth: "; getline(cin, dob);
+    cout << "Enter Phone Number: "; getline(cin, phone);
+    cout << "Enter Address: "; getline(cin, address);
+    return new Employee(id, name, dob, phone, address);
+}
+
+int main() {
+    EmpLinkedList list;
+    int choice;
+    string id, name, dob, phone, address;
+
+    while (true) {
+        cout << "\n--- Employee Management System ---\n";
+        cout << "1. Display Front Employee’s Info\n";
+        cout << "2. Display Back Employee’s Info\n";
+        cout << "3. Print Employee’s List (all info)\n";
+        cout << "4. Insert an Employee at Front\n";
+        cout << "5. Insert an Employee at Back\n";
+        cout << "6. Delete Employee at the Front\n";
+        cout << "7. Delete Employee at the Back\n";
+        cout << "8. Search for an Employee (by ID)\n";
+        cout << "9. Modify an Employee data\n";
+        cout << "10. Add a New Employee (order of ID)\n";
+        cout << "11. Delete an Employee\n";
+        cout << "12. Count Employees\n";
+        cout << "0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: list.Front(); break;
+            case 2: list.Back(); break;
+            case 3: list.Print_List(); break;
+            case 4: list.AddFront(createEmployee()); break;
+            case 5: list.AddBack(createEmployee()); break;
+            case 6: list.DeleteFront(); break;
+            case 7: list.DeleteBack(); break;
+            case 8:
+                cout << "Enter Employee ID: "; cin >> id;
+                list.Find(id);
+                break;
+            case 9:
+                cout << "Enter Employee ID to modify: "; cin >> id;
+                cin.ignore();
+                cout << "Enter new Name (leave blank to skip): "; getline(cin, name);
+                cout << "Enter new DOB (leave blank to skip): "; getline(cin, dob);
+                cout << "Enter new Phone (leave blank to skip): "; getline(cin, phone);
+                cout << "Enter new Address (leave blank to skip): "; getline(cin, address);
+                list.Modify(id, name, dob, phone, address);
+                break;
+            case 10: list.Add(createEmployee()); break;
+            case 11:
+                cout << "Enter Employee ID to delete: "; cin >> id;
+                list.Delete(id);
+                break;
+            case 12: list.Count(); break;
+            case 0: return 0;
+            default: cout << "Invalid choice.\n";
+        }
+    }
+}
